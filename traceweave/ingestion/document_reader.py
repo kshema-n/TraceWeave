@@ -1,7 +1,8 @@
 
 import os
 import pymupdf
-
+import pandas as pd
+from traceweave.ingestion.url_reader import extract_url
 
 def extract_pdf_pages(file_path):
     doc = pymupdf.open(file_path)
@@ -28,7 +29,26 @@ def extract_txt(file_path):
     }]
 
 
+def extract_csv(file_path):
+    df = pd.read_csv(file_path)
+
+    records = []
+
+    for index, row in df.iterrows():
+        record = {
+            "row_no": index + 1,
+            "data": row.to_dict()
+        }
+
+        records.append(record)
+
+    return records
+
+
 def extract_document(file_path):
+    if file_path.startswith(("http://", "https://")):
+        return extract_url(file_path)
+
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"File not found: {file_path}")
 
@@ -39,6 +59,9 @@ def extract_document(file_path):
 
     elif extension == ".txt":
         return extract_txt(file_path)
+
+    elif extension == ".csv":
+        return extract_csv(file_path)
 
     else:
         raise ValueError("Unsupported file format")
