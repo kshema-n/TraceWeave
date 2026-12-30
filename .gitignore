@@ -1,0 +1,24 @@
+
+# Secrets
+.env
+.env.*
+
+# Python temporary files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+
+# Colab files
+.config/
+sample_data/
+
+# Local databases and user data
+*.db
+*.sqlite3
+
+# System files
+.DS_Store
