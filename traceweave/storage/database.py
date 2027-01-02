@@ -1,9 +1,9 @@
 
+
 import sqlite3
 import json
 
-DB_PATH = "/content/traceweave.db"
-
+DB_PATH = "/content/drive/MyDrive/TraceWeave/traceweave.db"
 
 def get_connection():
     connection = sqlite3.connect(DB_PATH, timeout=30)
@@ -208,6 +208,44 @@ def save_complete_source(source):
     except Exception:
         connection.rollback()
         raise
+
+    finally:
+        connection.close()
+
+def get_all_evidence_records():
+    """Retrieve evidence records along with their source information."""
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT
+                sr.record_id,
+                sr.source_id,
+                s.source_name,
+                s.source_type,
+                s.source_location,
+                sr.page_no,
+                sr.row_no,
+                sr.title,
+                sr.text,
+                sr.data,
+                s.ingested_at
+            FROM source_records sr
+            JOIN sources s
+                ON sr.source_id = s.source_id
+            ORDER BY sr.record_id
+        """)
+
+        rows = cursor.fetchall()
+        columns = [column[0] for column in cursor.description]
+
+        return [
+            dict(zip(columns, row))
+            for row in rows
+        ]
 
     finally:
         connection.close()
